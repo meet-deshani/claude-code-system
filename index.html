@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code Universal System · Own Your AI</title>
+<style>
+  :root{
+    --bg:#0a0e14; --surface:#121925; --surface2:#1a2331; --border:#26324250;
+    --line:#243043; --text:#e6edf3; --muted:#8b98a8; --accent:#2dd4bf; --accent2:#38bdf8;
+    --ok:#34d399; --warn:#fbbf24; --danger:#f87171; --radius:14px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:20px}
+  body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.55;
+    -webkit-font-smoothing:antialiased;background-image:radial-gradient(800px 400px at 80% -10%,#13343033,transparent),radial-gradient(700px 350px at -10% 10%,#1e293b33,transparent)}
+  a{color:inherit;text-decoration:none}
+  code{font-family:var(--mono);font-size:.86em;background:#0009;padding:.12em .42em;border-radius:6px;color:#9fe9df;border:1px solid var(--border)}
+  .wrap{display:grid;grid-template-columns:260px 1fr;max-width:1280px;margin:0 auto;min-height:100vh}
+
+  /* sidebar */
+  aside{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding:26px 18px;background:#0c121b99;backdrop-filter:blur(8px)}
+  .brand{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;color:#04121a;font-size:18px;letter-spacing:-1px}
+  .brand h1{font-size:15px;font-weight:700;letter-spacing:-.2px}
+  .brand p{font-size:11px;color:var(--muted)}
+  nav{margin-top:22px;display:flex;flex-direction:column;gap:2px}
+  nav a{padding:8px 12px;border-radius:9px;color:var(--muted);font-size:13.5px;font-weight:500;transition:.15s;border:1px solid transparent}
+  nav a:hover{color:var(--text);background:#ffffff08}
+  nav a.active{color:var(--accent);background:#2dd4bf12;border-color:#2dd4bf2e}
+  .navnum{display:inline-block;width:20px;color:#4a5a6e;font-variant-numeric:tabular-nums}
+
+  /* main */
+  main{padding:44px 48px 80px;min-width:0}
+  .hero{margin-bottom:18px}
+  .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:#2dd4bf12;border:1px solid #2dd4bf30;padding:4px 11px;border-radius:99px;margin-bottom:16px}
+  .hero h2{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+  .hero h2 .g{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero .sub{color:var(--muted);font-size:16px;margin-top:12px;max-width:680px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:120px}
+  .stat b{display:block;font-size:21px;font-weight:800;color:var(--text)}
+  .stat span{font-size:11.5px;color:var(--muted)}
+
+  section{margin-top:46px;scroll-margin-top:20px}
+  .h{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .h .n{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:700}
+  .h h3{font-size:22px;font-weight:700;letter-spacing:-.3px}
+  .lead{color:var(--muted);margin:-6px 0 16px;max-width:760px}
+
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .card h4{font-size:14.5px;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+  .card p{font-size:13.5px;color:var(--muted)}
+  .pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#2dd4bf18;color:var(--accent);border:1px solid #2dd4bf30}
+
+  /* code block + copy */
+  .code{position:relative;background:#070b11;border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}
+  .code pre{padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.7;color:#c8d3df}
+  .code .cm{color:#5d6b7d}.code .ac{color:#9fe9df}.code .kw{color:#7dd3fc}
+  .copy{position:absolute;top:9px;right:9px;background:#1a2331;border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:600;padding:5px 10px;border-radius:7px;cursor:pointer;transition:.15s}
+  .copy:hover{color:var(--accent);border-color:#2dd4bf40}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0;display:block;overflow-x:auto}
+  th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+  td b{color:var(--accent)}
+  tr:last-child td{border-bottom:none}
+
+  /* command search */
+  .search{position:relative;margin-bottom:16px}
+  .search input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:13px 16px 13px 42px;color:var(--text);font-size:14.5px;font-family:var(--sans)}
+  .search input:focus{outline:none;border-color:#2dd4bf60;background:var(--surface2)}
+  .search svg{position:absolute;left:14px;top:13px;opacity:.5}
+  .cmds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cmd{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:13px 15px;transition:.15s}
+  .cmd:hover{border-color:#2dd4bf35}
+  .cmd code{background:#070b11;color:var(--accent);font-size:13px;font-weight:600}
+  .cmd p{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .cmd .tagk{font-size:10px;color:#56657a;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .nores{color:var(--muted);font-size:13px;padding:16px;display:none}
+
+  .tree{font-family:var(--mono);font-size:12.5px;line-height:1.85;color:#aeb9c7;white-space:pre;overflow-x:auto}
+  .tree .d{color:var(--accent2)}.tree .c{color:#5d6b7d}
+
+  .note{display:flex;gap:11px;background:#fbbf240d;border:1px solid #fbbf2433;border-radius:11px;padding:13px 15px;font-size:13px;color:#e8d9b0;margin:14px 0}
+  .note.t{background:#2dd4bf0d;border-color:#2dd4bf33;color:#bfeee7}
+  footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:#56657a;font-size:12px;text-align:center}
+
+  /* mobile */
+  .menu{display:none}
+  @media(max-width:880px){
+    .wrap{grid-template-columns:1fr}
+    aside{position:fixed;inset:0 auto 0 0;width:240px;z-index:40;transform:translateX(-105%);transition:.25s;height:100vh}
+    aside.open{transform:none;box-shadow:0 0 0 100vw #000a}
+    main{padding:18px 20px 60px}
+    .menu{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:12px;background:#0c121bdd;backdrop-filter:blur(8px);margin:-18px -20px 14px;padding:13px 18px;border-bottom:1px solid var(--line)}
+    .menu button{background:var(--surface);border:1px solid var(--line);color:var(--text);width:38px;height:38px;border-radius:9px;font-size:18px;cursor:pointer}
+    .menu b{font-size:14px}
+    .g2,.g3,.cmds{grid-template-columns:1fr}
+    .hero h2{font-size:26px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside id="side">
+    <div class="brand">
+      <div class="logo">01</div>
+      <div><h1>Universal System</h1><p>Own Your AI · Don't Rent It</p></div>
+    </div>
+    <nav id="nav">
+      <a href="#layers"><span class="navnum">1</span>The five layers</a>
+      <a href="#install"><span class="navnum">2</span>Install</a>
+      <a href="#config"><span class="navnum">3</span>Config &amp; guards</a>
+      <a href="#obs"><span class="navnum">4</span>Observability</a>
+      <a href="#agents"><span class="navnum">5</span>Agents &amp; loop</a>
+      <a href="#git"><span class="navnum">6</span>Multi-account git</a>
+      <a href="#newproj"><span class="navnum">7</span>new-project</a>
+      <a href="#commands"><span class="navnum">8</span>Command search</a>
+      <a href="#memory"><span class="navnum">9</span>Memory</a>
+      <a href="#tree"><span class="navnum">10</span>File map</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="menu"><button onclick="document.getElementById('side').classList.toggle('open')">☰</button><b>Claude Code Universal System</b></div>
+
+    <div class="hero">
+      <span class="tag">macOS · Apple Silicon · brew-free</span>
+      <h2>Claude Code <span class="g">Universal System</span></h2>
+      <p class="sub">A complete, reproducible setup: deterministic guards, OpenTelemetry observability, an agent-first review loop, gstack, and deterministic multi-account git across personal · ZeroOne · trading · clients.</p>
+      <div class="stats">
+        <div class="stat"><b>4</b><span>git buckets, auto-routed</span></div>
+        <div class="stat"><b>60+</b><span>skills (lean + gstack)</span></div>
+        <div class="stat"><b>0</b><span>Homebrew / Docker</span></div>
+        <div class="stat"><b>:4318</b><span>local OTEL receiver</span></div>
+      </div>
+    </div>
+
+    <section id="layers">
+      <div class="h"><span class="n">01</span><h3>The five layers</h3></div>
+      <p class="lead">True everywhere → <code>~/.claude</code> (keep lean). True for one repo → that repo's <code>CLAUDE.md</code>. Enforced no matter what → <code>settings.json</code> + the PreToolUse hook.</p>
+      <div class="grid g3">
+        <div class="card"><h4>Universal <span class="pill">every session</span></h4><p><code>~/.claude/</code> — rules, guards, OTEL, skills, agents. Loads on any path.</p></div>
+        <div class="card"><h4>Cross-project</h4><p><code>meet-context.md</code> — who you are, attribution-off, git routing. Imported globally.</p></div>
+        <div class="card"><h4>Bucket</h4><p><code>~/dev/&lt;bucket&gt;/CLAUDE.md</code> — shared context per owner, loads for repos beneath it.</p></div>
+        <div class="card"><h4>Project</h4><p><code>&lt;repo&gt;/CLAUDE.md</code> — stack, build/test, conventions.</p></div>
+        <div class="card"><h4>Project memory</h4><p><code>projects/&lt;slug&gt;/memory/</code> — auto-saved learnings, per exact path.</p></div>
+        <div class="card"><h4>Enforcement</h4><p>The Bash <b>hook</b> is the real guard; <code>deny</code> rules are defense-in-depth.</p></div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="h"><span class="n">02</span><h3>Install — fresh Mac, brew-free</h3></div>
+      <div class="code"><button class="copy" onclick="cp(this)">copy</button><pre><span class="cm"># clone (personal account, via the SSH alias)</span>
+git clone git@github-personal:your-gh/claude-code-universal-system.git \
+  ~/dev/personal/claude-code-universal-system
+<span class="kw">cd</span> ~/dev/personal/claude-code-universal-system
+bash bootstrap-macos.sh   <span class="cm"># installs claude + bun + jq, then install.sh</span>
+<span class="kw">source</span> ~/.zshrc
+claude                    <span class="cm"># then /login</span></pre></div>
+      <p class="lead"><b>bootstrap-macos.sh</b> installs prerequisites (no Homebrew/Xcode). <b>install.sh</b> applies config to <code>~/.claude/</code>, wires PATH + helpers, installs <code>new-project</code>, and loads the OTEL receiver — safe &amp; idempotent.</p>
+    </section>
+
+    <section id="config">
+      <div class="h"><span class="n">03</span><h3>Config &amp; guards</h3></div>
+      <div class="grid g2">
+        <div class="card"><h4>settings.json</h4><p>Permissions (allow/ask/deny), <b>attribution OFF</b>, OTEL env, <code>bunx ccusage</code> status line, and the PreToolUse Bash hook.</p></div>
+        <div class="card"><h4>guard-bash.sh <span class="pill">jq-proof</span></h4><p>Hard-blocks <code>rm -rf</code>, force push, hard reset, <code>mkfs</code>, <code>dd if=</code>. Fails <b>safe</b> if jq is missing.</p></div>
+      </div>
+      <div class="note">⚠️ The guard matches <b>raw command text</b> — assemble destructive substrings at runtime if a script must reference them (e.g. <code>printf 'rm -%s' rf</code>).</div>
+    </section>
+
+    <section id="obs">
+      <div class="h"><span class="n">04</span><h3>Observability</h3></div>
+      <p class="lead">Native OpenTelemetry → a lightweight local Bun receiver on <code>127.0.0.1:4318</code> (launchd, ~30 MB, no Docker) → JSONL. Plus ccusage. Aggregates across every project automatically; prompt content is never logged.</p>
+      <div class="code"><button class="copy" onclick="cp(this)">copy</button><pre>obs              <span class="cm"># today's tokens &amp; cost, every project</span>
+obs live         <span class="cm"># current 5-hour billing block, live</span>
+obs month        <span class="cm"># monthly rollup</span>
+obs otel status  <span class="cm"># receiver up?   (start: obs otel start)</span>
+obs otel metrics <span class="cm"># recent OTEL metrics</span></pre></div>
+    </section>
+
+    <section id="agents">
+      <div class="h"><span class="n">05</span><h3>Agents &amp; the review loop</h3></div>
+      <p class="lead">The lean cycle: <code>/architect</code> or <code>/plan</code> → build → <code>/review-loop</code> → <code>/zo-ship</code> → <code>/zo-learn</code>. gstack adds the role-persona workflow on top.</p>
+      <table>
+        <tr><th>Command</th><th>Does</th></tr>
+        <tr><td><b>/architect</b></td><td>Proposes architecture + folder structure at the start of a build</td></tr>
+        <tr><td><b>/plan</b></td><td>Verifiable numbered plan for existing-code work (wraps planner)</td></tr>
+        <tr><td><b>/review-loop</b></td><td>code-reviewer + security-reviewer in parallel; fix → re-review until clean</td></tr>
+        <tr><td><b>/zo-ship</b></td><td>Gate: review + tests + secret-scan → focused commit (no AI attribution)</td></tr>
+        <tr><td><b>/zo-learn</b></td><td>Reflect → save durable learnings to memory</td></tr>
+        <tr><td><b>gstack</b></td><td>/office-hours · /autoplan · /cso · /qa · /ship · /retro … (~55)</td></tr>
+      </table>
+    </section>
+
+    <section id="git">
+      <div class="h"><span class="n">06</span><h3>Multi-account git — deterministic</h3></div>
+      <p class="lead">The account is decided by <b>which <code>~/dev/&lt;bucket&gt;/</code> a repo sits in + which SSH alias its remote uses</b>. No <code>gh auth switch</code> for git; safe across parallel sessions. Remotes use the alias, never <code>github.com</code>.</p>
+      <table>
+        <tr><th>Bucket</th><th>Account</th><th>Commit email</th><th>Alias</th></tr>
+        <tr><td><b>personal</b></td><td>your-gh</td><td>you@personal.example</td><td>github-personal</td></tr>
+        <tr><td><b>zeroone</b></td><td>your-org</td><td>you@org.example</td><td>github-zeroone</td></tr>
+        <tr><td><b>trading</b></td><td>your-gh</td><td>you@personal.example</td><td>github-personal</td></tr>
+        <tr><td><b>Client</b></td><td>client-gh</td><td>client@example.com</td><td>github-neonir</td></tr>
+      </table>
+      <div class="note t">Author name = Meet Deshani everywhere (only the email varies). <code>IdentitiesOnly yes</code> per alias is required, or SSH lands on the wrong account.</div>
+    </section>
+
+    <section id="newproj">
+      <div class="h"><span class="n">07</span><h3>new-project — one command</h3></div>
+      <div class="code"><button class="copy" onclick="cp(this)">copy</button><pre>new-project &lt;bucket&gt; &lt;name&gt; [--public] [--no-remote] [--no-push]   <span class="cm"># alias: np</span>
+
+new-project zeroone billing-api        <span class="cm"># private repo on your-org, pushed</span>
+np personal weekend-app                <span class="cm"># your-gh</span>
+new-project trading mean-reversion-bot <span class="cm"># personal identity + trading rules</span>
+new-project neonir portal --no-push    <span class="cm"># client: create on client-gh, then push</span></pre></div>
+      <p class="lead">Scaffolds the folder → <code>git init</code> + alias remote → starter <code>./CLAUDE.md</code> → verifies identity → first commit → <code>gh repo create</code> + push where gh access exists.</p>
+    </section>
+
+    <section id="commands">
+      <div class="h"><span class="n">08</span><h3>Command search</h3></div>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b98a8" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+        <input id="q" placeholder="Search commands… (cc, obs, new-project, /architect, ssh -T)" oninput="filter()">
+      </div>
+      <div class="cmds" id="cmds"></div>
+      <div class="nores" id="nores">No command matches.</div>
+    </section>
+
+    <section id="memory">
+      <div class="h"><span class="n">09</span><h3>Memory model</h3></div>
+      <div class="grid g2">
+        <div class="card"><h4>Per-project <span class="pill">isolated</span></h4><p><code>~/.claude/projects/&lt;slug&gt;/memory/</code> loads only in that path. Project-specific learnings (auto).</p></div>
+        <div class="card"><h4>Cross-project</h4><p><code>meet-context.md</code> loads everywhere via the global import. How-you-work facts. Keep lean.</p></div>
+      </div>
+      <p class="lead"><code>/zo-learn</code> saves new memories · <code>consolidate-memory</code> cleans existing ones.</p>
+    </section>
+
+    <section id="tree">
+      <div class="h"><span class="n">10</span><h3>File map</h3></div>
+      <div class="card"><div class="tree"><span class="d">~/.claude/</span>
+├── CLAUDE.md              <span class="c">universal rules (+ @meet-context.md)</span>
+├── meet-context.md        <span class="c">cross-project facts</span>
+├── settings.json          <span class="c">permissions · OTEL · attribution off · hook</span>
+├── hooks/guard-bash.sh    <span class="c">PreToolUse guard (jq-proof)</span>
+├── <span class="d">skills/</span>                architect · plan · review-loop · zo-ship · zo-learn · gstack/
+├── <span class="d">agents/</span>                planner · code-reviewer · security-reviewer
+└── <span class="d">observability/</span>         otel-receiver.mjs · obs · data/*.jsonl
+<span class="d">~/.ssh/config</span>              github-personal · github-zeroone · github-neonir
+<span class="d">~/.gitconfig</span>              default personal + includeIf per bucket
+<span class="d">~/.local/bin/</span>             claude · jq · gh · new-project
+<span class="d">~/dev/</span>{personal,zeroone,trading,clients/Client}/   <span class="c">buckets + CLAUDE.md</span></div></div>
+    </section>
+
+    <footer>ZeroOne AI Ventures Private Limited · CIN U58201GJ2026PTC178606 · Own Your AI. Don't Rent It.</footer>
+  </main>
+</div>
+
+<script>
+  // copy buttons
+  function cp(b){const t=b.parentElement.querySelector('pre').innerText;navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='copied ✓';b.style.color='var(--ok)';setTimeout(()=>{b.textContent=o;b.style.color=''},1300)})}
+
+  // command palette data
+  const CMDS=[
+    ['cc','helper','claude in the current repo (loads its CLAUDE.md hierarchy)'],
+    ['ccw &lt;branch&gt;','helper','isolated git-worktree session for parallel work'],
+    ['np &lt;bucket&gt; &lt;name&gt;','helper','new-project alias — scaffold a repo in the right account'],
+    ['new-project &lt;bucket&gt; &lt;name&gt;','helper','scaffold folder + alias remote + identity + gh repo + push'],
+    ['obs','observability','today\'s tokens &amp; cost across every project'],
+    ['obs live','observability','current 5-hour billing block, live'],
+    ['obs month','observability','monthly token/cost rollup'],
+    ['obs otel status','observability','is the local OTEL receiver up'],
+    ['obs otel metrics','observability','recent OpenTelemetry metrics'],
+    ['/architect','agent','propose architecture + folder structure at task start'],
+    ['/plan','agent','verifiable numbered plan for existing-code work'],
+    ['/review-loop','agent','parallel code + security review, loop until clean'],
+    ['/zo-ship','agent','gated commit: review + tests + secret-scan, no AI attribution'],
+    ['/zo-learn','agent','reflect → save durable learnings to memory'],
+    ['/office-hours','gstack','YC-style forcing questions before code'],
+    ['/autoplan','gstack','chained CEO → design → eng plan review'],
+    ['/cso','gstack','Chief Security Officer — OWASP + STRIDE'],
+    ['/qa','gstack','browser-driven QA test + fix'],
+    ['/ship','gstack','gstack ship: test, review, bump, commit, PR'],
+    ['/gstack-upgrade','gstack','update gstack to latest'],
+    ['ssh -T git@github-personal','git','verify auth → Hi your-gh!'],
+    ['ssh -T git@github-zeroone','git','verify auth → Hi your-org!'],
+    ['ssh -T git@github-neonir','git','verify auth → Hi client-gh!'],
+    ['gh auth switch --user &lt;login&gt;','git','target a specific gh account for management'],
+    ['bash bootstrap-macos.sh','install','fresh Mac: claude + bun + jq, then apply config'],
+    ['bash install.sh','install','apply config + helpers + OTEL service (idempotent)'],
+  ];
+  const box=document.getElementById('cmds');
+  function render(list){
+    box.innerHTML=list.map(c=>`<div class="cmd"><span class="tagk">${c[1]}</span><br><code>${c[0]}</code><p>${c[2]}</p></div>`).join('');
+    document.getElementById('nores').style.display=list.length?'none':'block';
+  }
+  function filter(){const q=document.getElementById('q').value.toLowerCase().replace(/&lt;|&gt;/g,'');
+    render(CMDS.filter(c=>(c[0]+c[1]+c[2]).toLowerCase().includes(q)))}
+  render(CMDS);
+
+  // active nav highlight
+  const links=[...document.querySelectorAll('#nav a')];
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+    links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('section').forEach(s=>io.observe(s));
+  document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>document.getElementById('side').classList.remove('open'));
+</script>
+</body>
+</html>
